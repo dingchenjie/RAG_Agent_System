@@ -43,3 +43,10 @@ archive/**/docs/INTERVIEW_QA.md
 .coverage
 htmlcov/
 
+# 本地备考与讲解文档（不进公开仓库）
+*.docx
+/PPT素材/
+/AI-Agent-*.md
+/P0-P1-*.md
+/简历RAG项目-数据流图.png
+
