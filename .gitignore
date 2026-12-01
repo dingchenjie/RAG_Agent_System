@@ -32,8 +32,11 @@ models/
 
 # 运行产物（主项目与归档目录）
 /data/
-hermes-agent/data/
 archive/**/data/
+
+# 两个新项目已拆为独立仓库，本仓库不再跟踪
+/hermes-agent/
+/market-scout/
 archive/**/.pytest_cache/
 
 # 面试话术不进公开仓库（含归档副本）

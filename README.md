@@ -1,17 +1,17 @@
 # RAG → Agent Runtime → 业务 Agent
 
-> 面向 AI Agent 岗位的作品集仓库：**一个主项目（hermes-agent）+ 一个业务项目（market-scout）+ 一份可查证的演进证据（rag-agent-v1）**。
-> 简历上的 RAG Agent 项目仍然在仓库里，没有被删除或覆盖。
+> 面向 AI Agent 岗位的作品集：两个新项目以**独立仓库**维护，本仓库保留总览、v1 原版（`rag-agent-v1/`）与历史演进档案。
+> 最新代码以独立仓库为准：[hermes-agent](https://github.com/dingchenjie/hermes-agent) · [market-scout](https://github.com/dingchenjie/market-scout)
 
-## 简历 ↔ 仓库对照
+## 项目入口
 
-| 简历上的项目 | 仓库位置 | 当前状态 |
+| 项目 | 仓库 | 说明 |
 | --- | --- | --- |
-| RAG Agent（数据清洗 + Rerank，FastAPI 服务化） | [`rag-agent-v1/`](rag-agent-v1/) | v1 原版，代码与 RAGAS 评测结果保留 |
-| Hermes Agent（Agent Runtime / RAG 知识层 / 评测） | [`hermes-agent/`](hermes-agent/) | 现行主项目：v1 的能力已并入其中 |
-| Market Scout（竞品调研报告 Agent） | [`market-scout/`](market-scout/) | 新增业务项目：LangGraph + Playwright + Langfuse |
+| Hermes Agent | [dingchenjie/hermes-agent](https://github.com/dingchenjie/hermes-agent) | 现行主项目：Agent Runtime / 上下文工程 / RAG 知识层 / 评测 |
+| Market Scout | [dingchenjie/market-scout](https://github.com/dingchenjie/market-scout) | 业务项目：LangGraph + Playwright + Langfuse |
+| RAG Agent（v1） | [`rag-agent-v1/`](rag-agent-v1/) | v1 原版，代码与 RAGAS 评测结果保留；能力已并入 hermes-agent |
 
-演进关系：**v1 纯 RAG** → **v2 运行时骨架**（[`archive/hermes-runtime-v2/`](archive/hermes-runtime-v2/)）→ **v3 合并为 `hermes-agent/`** → **横向扩展出 `market-scout/`**。
+演进关系：**v1 纯 RAG** → **v2 运行时骨架**（[`archive/hermes-runtime-v2/`](archive/hermes-runtime-v2/)）→ **v3 收敛为 hermes-agent** → **横向扩展出 market-scout**。
 每一版为什么改、丢了什么留下什么，见 [`archive/README.md`](archive/README.md)。
 
 ## 两个项目分别在解决什么
@@ -31,26 +31,28 @@
 
 ```bash
 # 主项目：200+ 项测试（全离线）+ 一次带工具轨迹的问答
-cd hermes-agent && pip install -e ".[dev]"
+git clone https://github.com/dingchenjie/hermes-agent && cd hermes-agent
+pip install -e ".[dev]"
 python -m pytest -q
 hermes ask "LoRA 的秩 r 通常设置为多少？"
 
 # 业务项目：固定脚本 Mock，无需 Key 和网络
-cd ../market-scout && pip install -e ".[dev]"
+cd .. && git clone https://github.com/dingchenjie/market-scout && cd market-scout
+pip install -e ".[dev]"
 python -m market_scout.cli demo
 ```
 
-## 目录
+## 本仓库目录
 
 ```text
-hermes-agent/     主项目：Agent Runtime + 上下文工程 + RAG 知识层 + MCP + 评测
-market-scout/     业务项目：竞品调研报告 Agent（LangGraph / Playwright / Langfuse）
 rag-agent-v1/     简历对应项目：v1 纯 RAG Agent（原版，只读参考）
 archive/          历史版本留档：v2 运行时（只读，不参与演示）
 ```
 
+hermes-agent 与 market-scout 已拆为独立仓库，代码不在本仓库重复维护。
+
 ## 面试口径
 
-- 简历只写两个项目：`hermes-agent`（深度）与 `market-scout`（广度）。
-- 被问到"简历上那个 RAG 项目"时：它是 `rag-agent-v1/`，能力已并入 `hermes-agent/` 的知识层，两版都在同一仓库。
+- 简历只写两个项目：`hermes-agent`（深度）与 `market-scout`（广度），都链到各自的独立仓库。
+- 被问到"简历上那个 RAG 项目"时：它是 `rag-agent-v1/`，能力已并入 `hermes-agent` 的知识层；v1 代码保留在本仓库，作为演进的证据。
 - 每个项目按四问回答：**解决什么问题 → 为什么这样设计 → 怎么评估 → 失败与改进了什么**。
