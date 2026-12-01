@@ -1,7 +1,5 @@
 ﻿﻿﻿﻿# Hermes Agent
 
-> 仓库位置：本目录是主项目；同仓库还有 [`market-scout/`](../market-scout/)（业务 Agent）与 [`rag-agent-v1/`](../rag-agent-v1/)（v1 原版 RAG）。总入口见根 [README](../README.md)。
-
 一个**能托管长任务、可被干预、可复盘、可评测**的 Agent 工程：把"模型 + 工具"的 Demo，做成覆盖
 **Runtime / 上下文工程 / 工具与 MCP / RAG 知识层 / 长期记忆 / 多 Agent 调度 / 可观测评测**的完整系统。
 
@@ -23,10 +21,10 @@
 ### A. 无 Key 模式（没配 Key 时自动走这里）
 
 ```bash
-cd hermes-agent
+# 独立仓库直接在根目录执行；主仓库里先 cd hermes-agent
 pip install -e ".[dev]"
 
-python -m pytest                                   # 203 项测试，全离线（Mock Provider）
+python -m pytest                                   # 212 项测试，全离线（Mock Provider）
 hermes ask "LoRA 的秩 r 通常设置为多少？"            # 自动入库种子知识库，打印答案 + 工具轨迹
 hermes ingest ./samples/lora.pdf                   # 真实 PDF：按页解析 → 分块 → 去冗余 → 入库
 hermes eval --fail-under 0.99                      # 离线评测 + CI 门禁（含忠实度）
