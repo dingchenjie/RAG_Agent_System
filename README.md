@@ -1,6 +1,6 @@
 # RAG → Agent Runtime → 业务 Agent
 
-> 面向 AI Agent 岗位的作品集：两个新项目以**独立仓库**维护，本仓库保留总览、v1 原版（`rag-agent-v1/`）与历史演进档案。
+> 本仓库是这套 Agent 系统的总入口：两个新项目分别以**独立仓库**维护，这里保留总览、v1 原版（`rag-agent-v1/`）与历史演进档案。
 > 最新代码以独立仓库为准：[hermes-agent](https://github.com/dingchenjie/hermes-agent) · [market-scout](https://github.com/dingchenjie/market-scout)
 
 ## 项目入口
@@ -45,14 +45,14 @@ python -m market_scout.cli demo
 ## 本仓库目录
 
 ```text
-rag-agent-v1/     简历对应项目：v1 纯 RAG Agent（原版，只读参考）
+rag-agent-v1/     v1 纯 RAG Agent（原版，只读参考）
 archive/          历史版本留档：v2 运行时（只读，不参与演示）
 ```
 
 hermes-agent 与 market-scout 已拆为独立仓库，代码不在本仓库重复维护。
 
-## 面试口径
+## 项目关系说明
 
-- 简历只写两个项目：`hermes-agent`（深度）与 `market-scout`（广度），都链到各自的独立仓库。
-- 被问到"简历上那个 RAG 项目"时：它是 `rag-agent-v1/`，能力已并入 `hermes-agent` 的知识层；v1 代码保留在本仓库，作为演进的证据。
-- 每个项目按四问回答：**解决什么问题 → 为什么这样设计 → 怎么评估 → 失败与改进了什么**。
+- `hermes-agent` 是底座：Agent Runtime、上下文工程、RAG 知识层与评测。
+- `market-scout` 是业务验证：用同一套事件与评测口径，做一个有明确业务闭环的 Agent。
+- `rag-agent-v1` 是最初的纯 RAG 版本；它的能力已并入 `hermes-agent` 的知识层，代码保留在本仓库，作为演进的证据。

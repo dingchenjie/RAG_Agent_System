@@ -1,7 +1,7 @@
 # RAG Agent（v1）：数据清洗 + 交叉重排的进阶 RAG 系统
 
-> 本目录是简历上那个 **RAG Agent** 项目的原始版本，保留可读、可查证。
-> 它已经被重构进 [`hermes-agent/`](../hermes-agent/)（能力保留、实现升级），这里不再维护。
+> 本目录是 **RAG Agent** 项目的原始版本，保留可读、可查证。
+> 它已经被重构进 [hermes-agent](https://github.com/dingchenjie/hermes-agent)（能力保留、实现升级），这里不再维护。
 
 ## 这个项目做了什么
 

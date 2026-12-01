@@ -101,7 +101,7 @@ export ZHIPU_API_KEY=xxxx
 
 ---
 
-## 5. 关键设计取舍（面试重点）
+## 5. 关键设计取舍
 
 - **不引入 Chroma / sentence-transformers**：`HashingEmbedder` + 纯 Python BM25 + RRF，保证零重型依赖、离线可测。索引层抽象成 `KnowledgeIndex`，替换成 Milvus/Chroma 只换实现。取舍是语义泛化弱，所以加了**词法覆盖率门控**，宁可不答也不乱答。
 - **确定性 Planner 而非"让模型自由规划"**：`RulePlanner` 与 `LLMPlanner` 共享同一 `plan()` 契约。企业高频任务里可解释性和稳定性优先；换成 LLM 规划不改下游代码。
@@ -165,6 +165,6 @@ tests/          45 项，覆盖上下文/工具/知识/记忆/运行时/韧性/�
 docker compose up --build      # http://localhost:8000/docs
 ```
 
-## 10. 面试材料
+## 10. 延伸阅读
 
-60+ 道问答、按 JD 七条职责逐条拆解、边界问题（OpenManus / 自进化 / 分布式 / 沙箱）的标准答法，见 [docs/INTERVIEW_QA.md](docs/INTERVIEW_QA.md)。
+该版本仅作演进参考，接口与运行方式见上文第 1–4 节。
