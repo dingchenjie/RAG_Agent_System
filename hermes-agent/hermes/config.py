@@ -1,4 +1,4 @@
-"""集中配置：全部来自环境变量，带安全默认值（默认 mock 模型，离线可跑）。"""
+"""集中配置：全部来自环境变量，带安全默认值（默认 auto：有 Key 用真实模型，没有才用 mock）。"""
 from __future__ import annotations
 
 import os
@@ -24,6 +24,25 @@ def _env_float(name: str, default: float) -> float:
         return default
 
 
+def _llm_env() -> tuple[str, str, str]:
+    """LLM 三件套（key / base_url / model）。
+
+    key 的读取顺序：HERMES_LLM_API_KEY > OPENAI_API_KEY > ZHIPU_API_KEY > AGICTO_API_KEY。
+    如果最终用的是 AGICTO_API_KEY，base_url 与 model 默认对齐 agicto 网关，
+    避免"有 Key 但 base_url 还指向智谱"这种半配置状态。
+    """
+    key = _env_str("HERMES_LLM_API_KEY",
+                   _env_str("OPENAI_API_KEY",
+                            _env_str("ZHIPU_API_KEY", _env_str("AGICTO_API_KEY", ""))))
+    if key and key == _env_str("AGICTO_API_KEY", ""):
+        return (key,
+                _env_str("HERMES_LLM_BASE_URL", "https://api.agicto.cn/v1"),
+                _env_str("HERMES_LLM_MODEL", "gpt-4o-mini"))
+    return (key,
+            _env_str("HERMES_LLM_BASE_URL", "https://open.bigmodel.cn/api/paas/v4"),
+            _env_str("HERMES_LLM_MODEL", "glm-4-air"))
+
+
 @dataclass
 class ContextConfig:
     """上下文预算配置。"""
@@ -47,7 +66,7 @@ class Settings:
     max_run_cost_usd: float = 0.5
 
     # LLM
-    llm_provider: str = "mock"           # mock | openai（任何 OpenAI 兼容服务，zhipu 为旧值等价）
+    llm_provider: str = "auto"           # auto | mock | openai（任何 OpenAI 兼容服务，zhipu 为旧值等价）
     llm_model: str = "glm-4-air"
     llm_base_url: str = "https://open.bigmodel.cn/api/paas/v4"
     llm_api_key: str = ""
@@ -117,6 +136,7 @@ class Settings:
             tool_result_max_chars=_env_int("HERMES_TOOL_RESULT_MAX_CHARS", 1200),
         )
         args = _env_str("HERMES_MCP_ARGS", "-m,hermes.mcp_server.server")
+        llm_api_key, llm_base_url, llm_model = _llm_env()
         return cls(
             db_path=_env_str("HERMES_DB_PATH", "data/hermes.db"),
             max_steps=_env_int("HERMES_MAX_STEPS", 12),
@@ -124,11 +144,10 @@ class Settings:
             max_concurrency=_env_int("HERMES_MAX_CONCURRENCY", 4),
             max_run_tokens=_env_int("HERMES_MAX_RUN_TOKENS", 60_000),
             max_run_cost_usd=_env_float("HERMES_MAX_RUN_COST_USD", 0.5),
-            llm_provider=_env_str("HERMES_LLM_PROVIDER", "mock"),
-            llm_model=_env_str("HERMES_LLM_MODEL", "glm-4-air"),
-            llm_base_url=_env_str("HERMES_LLM_BASE_URL", "https://open.bigmodel.cn/api/paas/v4"),
-            llm_api_key=_env_str("HERMES_LLM_API_KEY",
-                                 _env_str("OPENAI_API_KEY", _env_str("ZHIPU_API_KEY", ""))),
+            llm_provider=_env_str("HERMES_LLM_PROVIDER", "auto"),
+            llm_model=llm_model,
+            llm_base_url=llm_base_url,
+            llm_api_key=llm_api_key,
             llm_timeout_s=_env_float("HERMES_LLM_TIMEOUT_S", 60.0),
             llm_max_retries=_env_int("HERMES_LLM_MAX_RETRIES", 3),
             mock_delay_s=_env_float("HERMES_MOCK_DELAY_S", 0.0),

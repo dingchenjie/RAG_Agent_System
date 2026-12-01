@@ -32,7 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from hermes.api.app import build_llm, build_state  # noqa: E402
+from hermes.api.app import build_llm, build_state, resolve_provider  # noqa: E402
 from hermes.config import Settings  # noqa: E402
 from hermes.eval.compression import evaluate_compression, load_compression_tasks  # noqa: E402
 from hermes.eval.extraction import evaluate_extraction, load_extraction_tasks  # noqa: E402
@@ -133,7 +133,7 @@ async def main() -> int:
 
     lessons_ab = None
     orchestration_failures = None
-    if base.llm_provider == "mock":
+    if resolve_provider(base) == "mock":
         lessons_ab = await _run_lessons_ab(base)
         _print_lessons_ab(lessons_ab)
         orchestration_failures = await _run_orchestration_failures(base)
@@ -196,8 +196,10 @@ async def main() -> int:
 
 
 def _real_guard(settings: Settings) -> str | None:
-    if settings.llm_provider == "mock":
-        return "已指定 --real，但 HERMES_LLM_PROVIDER 仍为 mock；请设置为 zhipu 等真实后端。"
+    if resolve_provider(settings) == "mock":
+        return ("已指定 --real，但当前解析为 mock（HERMES_LLM_PROVIDER=auto 且没有可用 Key）；"
+                "请设置 HERMES_LLM_API_KEY / OPENAI_API_KEY / ZHIPU_API_KEY 之一，"
+                "或显式把 HERMES_LLM_PROVIDER 设为 zhipu 等真实后端。")
     if not settings.llm_api_key:
         return ("已指定 --real，但缺少 API key；请设置 ZHIPU_API_KEY 或 "
                 "HERMES_LLM_API_KEY。")
@@ -342,7 +344,7 @@ def _baseline_payload(report, retrieval: dict, extraction: dict, base: Settings,
     summary = summary or report.summary()
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "provider": base.llm_provider,
+        "provider": resolve_provider(base),
         "model": base.llm_model,
         "prompt_version": report.meta.get("prompt_version", ""),
         "embedding": base.embedding_backend,

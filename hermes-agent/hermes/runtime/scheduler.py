@@ -11,6 +11,12 @@ import asyncio
 import itertools
 from collections.abc import Awaitable, Callable
 
+# 优先级约定：数字越小越先出队。
+# 用户正在等待结果的请求走高优先级；后台恢复/补跑走低优先级，避免和活人抢 worker。
+PRIORITY_INTERACTIVE = 3
+PRIORITY_DEFAULT = 5
+PRIORITY_BACKGROUND = 8
+
 
 class RunScheduler:
     def __init__(self, max_concurrency: int = 4):
@@ -30,7 +36,8 @@ class RunScheduler:
         for _ in range(self.max_concurrency):
             self._workers.append(asyncio.create_task(self._worker(), name="hermes-scheduler"))
 
-    async def submit(self, factory: Callable[[], Awaitable], *, priority: int = 5) -> asyncio.Future:
+    async def submit(self, factory: Callable[[], Awaitable], *,
+                     priority: int = PRIORITY_DEFAULT) -> asyncio.Future:
         if self._closed:
             raise RuntimeError("调度器已关闭")
         await self.start()

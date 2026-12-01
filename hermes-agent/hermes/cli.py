@@ -59,7 +59,7 @@ async def _ask(state: AppState, question: str, args: argparse.Namespace) -> int:
 def _chat(state: AppState, args: argparse.Namespace) -> int:
     _ensure_seed(state)
     print(f"Hermes REPL · {_describe_knowledge(state)}")
-    print("命令：/memory 查看长期记忆 · /ingest <路径> 入库 · /exit 退出")
+    print("命令：/memory 查看长期记忆 · /ingest <路径> 入库 · exit 退出")
     session_id = None
     while True:
         try:
@@ -69,7 +69,7 @@ def _chat(state: AppState, args: argparse.Namespace) -> int:
             return 0
         if not line:
             continue
-        if line in {"/exit", "/quit"}:
+        if line.lower() in {"exit", "quit", "q", "/exit", "/quit", "退出"}:
             return 0
         if line == "/memory":
             records = state.memory.list_memories(tenant_id=args.tenant, user_id=args.user,

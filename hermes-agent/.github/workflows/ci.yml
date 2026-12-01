@@ -8,6 +8,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # CI 永远离线：默认 auto 会检测环境里的 Key，这里显式锁成 mock，保证门禁可复现
+      HERMES_LLM_PROVIDER: mock
     strategy:
       fail-fast: false
       matrix:

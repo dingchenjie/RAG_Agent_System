@@ -10,20 +10,24 @@ import json
 import logging
 import time
 from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.staticfiles import StaticFiles
 
 from ..config import Settings
 from ..llm.base import LLMProvider
 from ..observability.events import Event, EventType
 from ..runtime.cancel import CancelToken
+from ..runtime.scheduler import PRIORITY_BACKGROUND
 from .errors import install_error_handlers
 from .jobs import build_job, enqueue_run, tracked_job
 from .routers import knowledge, memory, runs, sessions, system, triggers
-from .state import AppState, build_llm, build_state
+from .state import AppState, build_llm, build_state, resolve_provider
 
 # 向后兼容再导出：大量测试与脚本从 hermes.api.app 导入这些符号
-__all__ = ["AppState", "app", "build_llm", "build_state", "create_app"]
+__all__ = ["AppState", "app", "build_llm", "build_state", "create_app", "resolve_provider"]
 
 logger = logging.getLogger("hermes.api")
 
@@ -62,7 +66,8 @@ async def _recover_runs(state: AppState) -> None:
             state.limiter.track(row["tenant_id"])
             try:
                 state.scheduler_futures[run_id] = await state.scheduler.submit(
-                    tracked_job(state, row["tenant_id"], job))
+                    tracked_job(state, row["tenant_id"], job),
+                    priority=PRIORITY_BACKGROUND)
                 logger.info("重启恢复：重新入队 run=%s", run_id)
             except Exception as exc:  # noqa: BLE001
                 state.limiter.release(row["tenant_id"])
@@ -132,8 +137,25 @@ def create_app(settings: Settings | None = None, llm_provider: LLMProvider | Non
             await state.scheduler.shutdown()
             state.db.close()
 
-    app = FastAPI(title="Hermes Agent Runtime", version="0.1.0", lifespan=lifespan)
+    # /docs 默认从 cdn.jsdelivr.net 拉 Swagger UI；国内网络常常连不上会白屏。
+    # 仓库里带了静态资源时改成本地加载，文档页离线也能打开。
+    static_dir = Path(__file__).with_name("static")
+    local_docs = (static_dir / "swagger-ui-bundle.js").is_file()
+    app = FastAPI(title="Hermes Agent Runtime", version="0.1.0", lifespan=lifespan,
+                  docs_url=None if local_docs else "/docs")
     install_error_handlers(app)
+
+    if local_docs:
+        app.mount("/static", StaticFiles(directory=static_dir), name="static")
+
+        @app.get("/docs", include_in_schema=False)
+        async def swagger_docs():
+            return get_swagger_ui_html(
+                openapi_url=app.openapi_url,
+                title="Hermes Agent Runtime · API",
+                swagger_js_url="/static/swagger-ui-bundle.js",
+                swagger_css_url="/static/swagger-ui.css",
+            )
 
     # 没有 lifespan 时（例如测试直接调用路由）依赖兜底构建需要这两项
     app.state.hermes_settings = settings

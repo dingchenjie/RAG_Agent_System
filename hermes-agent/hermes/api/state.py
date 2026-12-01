@@ -59,10 +59,18 @@ class AppState:
     scheduler_futures: dict[str, asyncio.Future] = field(default_factory=dict)
 
 
+def resolve_provider(settings: Settings) -> str:
+    """把 ``auto`` 解析成具体 provider：配了 Key 走真实模型，没有 Key 才回落 mock。"""
+    provider = (settings.llm_provider or "auto").strip().lower()
+    if provider == "auto":
+        return "openai" if settings.llm_api_key else "mock"
+    return provider
+
+
 def build_llm(settings: Settings, override: LLMProvider | None = None) -> LLMProvider:
     if override is not None:
         return override
-    if settings.llm_provider in ("openai", "zhipu"):
+    if resolve_provider(settings) in ("openai", "zhipu"):
         return OpenAICompatLLM(api_key=settings.llm_api_key, model=settings.llm_model,
                                base_url=settings.llm_base_url, timeout_s=settings.llm_timeout_s)
     return MockLLM(delay_s=settings.mock_delay_s)

@@ -12,6 +12,7 @@ from ...errors import ApiError
 from ...eval.replay import Replay, diff_traces
 from ...observability.events import Event, EventType
 from ...runtime.cancel import CancelToken
+from ...runtime.scheduler import PRIORITY_INTERACTIVE
 from ...security.auth import Principal
 from ..deps import effective_scopes, effective_tenant, effective_user, get_state, require_scope, visible_run, who
 from ..jobs import enqueue_run, tracked_job
@@ -214,7 +215,8 @@ async def confirm_run(run_id: str, request: Request,
     try:
         future = await state.scheduler.submit(tracked_job(
             state, row["tenant_id"],
-            lambda: state.runtime.resume(run_id, confirmed=True, cancel=token)))
+            lambda: state.runtime.resume(run_id, confirmed=True, cancel=token)),
+            priority=PRIORITY_INTERACTIVE)
     except BaseException:
         state.limiter.release(row["tenant_id"])
         raise
@@ -235,7 +237,8 @@ async def resume_run(run_id: str, request: Request,
     try:
         future = await state.scheduler.submit(tracked_job(
             state, row["tenant_id"],
-            lambda: state.runtime.resume(run_id, confirmed=False, cancel=token)))
+            lambda: state.runtime.resume(run_id, confirmed=False, cancel=token)),
+            priority=PRIORITY_INTERACTIVE)
     except BaseException:
         state.limiter.release(row["tenant_id"])
         raise

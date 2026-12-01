@@ -5,7 +5,17 @@ import asyncio
 
 import pytest
 
-from hermes.runtime.scheduler import RunScheduler
+from hermes.runtime.scheduler import (
+    PRIORITY_BACKGROUND,
+    PRIORITY_DEFAULT,
+    PRIORITY_INTERACTIVE,
+    RunScheduler,
+)
+
+
+def test_priority_levels_are_ordered():
+    """用户等待的请求必须先于后台恢复任务出队。"""
+    assert PRIORITY_INTERACTIVE < PRIORITY_DEFAULT < PRIORITY_BACKGROUND
 
 
 def test_concurrency_limit_is_respected():

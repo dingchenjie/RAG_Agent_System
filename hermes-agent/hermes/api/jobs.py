@@ -8,6 +8,7 @@ from __future__ import annotations
 from ..errors import ApiError
 from ..ids import new_run_id
 from ..runtime.cancel import CancelToken
+from ..runtime.scheduler import PRIORITY_INTERACTIVE
 from .state import AppState
 
 
@@ -102,7 +103,7 @@ async def enqueue_run(
                         user_input=user_input, mode=mode, scopes=scopes,
                         token=token, extra_context=extra_context)
         state.scheduler_futures[run_id] = await state.scheduler.submit(
-            tracked_job(state, tenant_id, job))
+            tracked_job(state, tenant_id, job), priority=PRIORITY_INTERACTIVE)
         return {"run_id": run_id, "session_id": session.id, "state": "queued"}
     except BaseException:
         state.limiter.release(tenant_id)

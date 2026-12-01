@@ -17,8 +17,10 @@
 
 两种模式跑的是**同一套代码**，差别只在环境变量：无 Key 走 Mock + 哈希向量（确定性、可回归），
 有 Key 走真实模型 + 真实向量（答案更像人话，但结果不再逐字可复现）。
+默认 `HERMES_LLM_PROVIDER=auto`：启动时检查环境里有没有 LLM Key，**有就自动用真实模型，没有才回落 Mock**，
+不用手动切换；想固定后端（CI / 复现）再显式写 `mock` 或 `zhipu`。
 
-### A. 无 Key 模式（默认，先跑这个）
+### A. 无 Key 模式（没配 Key 时自动走这里）
 
 ```bash
 cd hermes-agent
@@ -35,6 +37,8 @@ python scripts/mcp_demo.py                         # 自建 MCP Server 被客户
 不需要任何 Key、不联网、不下载模型。适合：CI、面试官 clone 后第一次验证、改代码后回归。
 
 ### B. 有 Key 模式（真实模型：智谱 glm-4-air + embedding-3）
+
+只配 Key 即可，`auto` 会自动选真实模型；下面显式写 provider 是为了固定后端、避免环境漂移。
 
 ```powershell
 # PowerShell（项目不自动读 .env，环境变量以当前终端为准）
